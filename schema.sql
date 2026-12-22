@@ -1,6 +1,6 @@
 -- Création de la table client
 USE kari;
-create table client (
+create table IF NOT EXISTS client (
     ref_carnet VARCHAR(10) PRIMARY KEY,
     nom VARCHAR(100) NOT NULL,
     prenom VARCHAR(100) NOT NULL,
@@ -13,7 +13,7 @@ create table client (
     CONSTRAINT uq_client_telephone UNIQUE (telephone)
 );
 -- creation de la table vehicule
-CREATE TABLE vehicule (
+CREATE TABLE IF NOT EXISTS vehicule (
     immatriculation VARCHAR(20) PRIMARY KEY,
     marque VARCHAR(50) NOT NULL,
     modele VARCHAR(100) NOT NULL,
@@ -27,7 +27,7 @@ CREATE TABLE vehicule (
     )
 );
 -- creation de la table reservation
-CREATE TABLE reservation(
+CREATE TABLE IF NOT EXISTS reservation(
     ref VARCHAR(10) PRIMARY KEY,
     telephone_client VARCHAR(20) NOT NULL,
     immatriculation VARCHAR(20) NOT NULL,
@@ -58,8 +58,8 @@ CREATE TABLE reservation(
     ),
     CONSTRAINT uq_client_date UNIQUE (telephone_client, date_debut)
 );
---creation du tableau paiement
-CREATE TABLE paiement(
+/* Création de la table paiement */
+CREATE TABLE IF NOT EXISTS paiement(
     ref VARCHAR(10) PRIMARY KEY,
     ref_reservation VARCHAR(10) NOT NULL,
     date_paiement DATE NOT NULL,
@@ -69,8 +69,8 @@ CREATE TABLE paiement(
     CONSTRAINT chk_montant_paiement CHECK (montant_centimes > 0),
     CONSTRAINT chk_mode_paiement CHECK (mode IN ('especes', 'carte', 'virement'))
 );
--- creation du tableau entetien
-CREATE TABLE entretien(
+/* creation du tableau entetien */
+CREATE TABLE IF NOT EXISTS entretien(
     ref VARCHAR(10) PRIMARY KEY,
     immatriculation VARCHAR(20) NOT NULL,
     type VARCHAR(100) NOT NULL,
