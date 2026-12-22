@@ -1,0 +1,518 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Kraya - Gestion de location</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+</head>
+
+<body class="bg-slate-100 min-h-screen">
+    <div class="flex min-h-screen">
+        <aside id="sidebar" class="fixed md:sticky top-0 left-0 z-50 bg-[#10264B] text-white w-72 md:w-64 h-screen p-4 md:p-6 shrink-0 overflow-y-auto -translate-x-full md:translate-x-0 transition-transform duration-300">
+            <div class="p-6 text-center">
+                <h1 class="text-3xl font-bold italic">Kraya</h1>
+                <p class="text-sm text-slate-300 mt-2"> Agence de Location de Voitures </p>
+            </div>
+            <nav class="px-4 mt-6">
+                <a href="#dashboard" class="block hover:bg-blue-600 rounded-xl px-4 py-3 mb-3">Tableau de bord</a>
+
+                <a href="#clients" class="block px-4 py-3 mb-2 hover:bg-blue-600 rounded-xl">Clients</a>
+
+                <a href="#vehicules" class="block px-4 py-3 mb-2 hover:bg-blue-600 rounded-xl"> Véhicules</a>
+
+                <a href="#reservations" class="block px-4 py-3 mb-2 hover:bg-blue-600 rounded-xl"> Réservations</a>
+
+                <a href="#paiements" class="block px-4 py-3 mb-2 hover:bg-blue-600 rounded-xl"> Paiements</a>
+
+                <a href="#entretiens" class="block px-4 py-3 mb-2 hover:bg-blue-600 rounded-xl"> Entretiens</a>
+            </nav>
+        </aside>
+        <button type="button" id="sidebar-overlay" class="hidden fixed inset-0 bg-black/50 z-40 md:hidden"></button>
+
+
+        <main class="flex-1 p-6">
+            <div class="md:hidden mb-4">
+                <button type="button" id="open-sidebar" class="bg-[#10264B] text-white px-4 py-2 rounded-lg text-xl">☰</button>
+            </div>
+            <section class="relative min-h-[180px] sm:min-h-[200px] flex items-center rounded-xl overflow-hidden p-5 sm:p-10">
+                    <div class="absolute inset-0 z-0 ">
+                        <img src="images/kari bienvenue.jpeg" alt="bienvenue" class="w-full h-full rounded-lg object-cover shrink-0">
+                    </div>
+                    <div class="relative z-10 w-full sm:w-1/2 flex flex-col justify-center items-start">
+                        <h1 class="text-xl sm:text-3xl font-bold text-[#10264B]"> Bienvenue à <span class="text-blue-600">Kraya</span> </h1>
+                        <p class="text-[#10264B] mt-3 font-bold text-sm sm:text-base"> Votre agence de location de voitures à  Nador</p>
+                        <a href="#reservations" class="mt-2 py-2 px-4 bg-blue-600 rounded-full text-white text-base  ">Nouvelle réservation </a>
+                    </div>
+                </section>
+    
+                <section id="dashboard" class="mb-6 mt-4 md:mb-8" >
+                    <div class="grid grid-cols-1 md:grid-cols-4 gap-6">
+                        <article class="bg-green-100 rounded-lg p-4 shadow-sm border border-green-200">
+                            <p class="text-sm text-black text-center ">Véhicules disponibles</p>
+                            <p id="car-dispo" class="text-center font-bold"></p>
+                        </article>
+                        <article class="rounded-lg p-4 border border-blue-200 bg-blue-100 shadow-sm">
+                            <p class="text-sm text-black text-center">Réservations totales</p>
+                            <p id="total-reserv" class="text-center font-bold"></p>
+                        </article>
+                        <article class="rounded-lg p-4 border border-orange-200 bg-orange-100 shadow-sm">
+                            <p class="text-sm text-black text-center">Chiffre d'affaires</p>
+                            <p id="chiffre-affaires" class="text-center font-bold"></p>
+                        </article>
+                        <article class="rounded-lg p-4 border border-purple-200 bg-purple-100 shadow-sm">
+                            <p class="text-sm text-black text-center">Entretiens réalisées</p>
+                            <p id="entr-realise" class="text-center font-bold"></p>
+                        </article>                        
+                    </div>
+                </section>
+
+                <!-- Clients -->
+                <section id="clients" class="bg-white rounded-xl p-6 shadow-sm mb-6">
+                    <div class="flex justify-between items-center mb-6">
+                        <h2 class="text-xl font-bold text-[#10264B]">Gestion des clients</h2>
+                        <button type="button" id="open-client-dialog" class="bg-blue-600 text-white px-4 py-2 rounded-lg hover:bg-blue-700"> + Ajouter un client</button>
+                    </div>
+
+                    <div class="overflow-x-auto">
+                        <table class="w-full text-left">
+                            <thead class="bg-slate-100 text-slate-600">
+                                <tr>
+                                    <th class="p-3">Référence</th>
+                                    <th class="p-3">Nom complet</th>
+                                    <th class="p-3">Téléphone</th>
+                                    <th class="p-3">Email</th>
+                                    <th class="p-3">Ville</th>
+                                    <th class="p-3">Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                            </tbody>
+                        </table>
+                    </div>
+                </section>
+
+                <dialog id="client-dialog" class="w-full max-w-2xl rounded-2xl p-6 m-auto shadow-xl backdrop:bg-black/50">
+                    <div class="flex justify-between items-center mb-6">
+                       <h2 id="client-dialog-title" class="text-xl font-bold text-[#10264B]"> Ajouter un client</h2>
+                    </div>
+
+                    <form method="POST" action="" class="space-y-4">
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                            <div>
+                                <label for="ref_carnet" class="block text-sm font-medium mb-2">Référence client *</label>
+                                <input type="text" id="ref_carnet" name="ref_carnet" maxlength="10" required placeholder="Ex: C011" class="w-full border border-gray-200 rounded-lg p-3">
+                            </div>
+                            <div>
+                                <label for="nom" class="block text-sm font-medium mb-2">Nom *</label>
+                                <input type="text" id="nom" name="nom" maxlength="100" required placeholder="Nom" class="w-full border border-gray-200 rounded-lg p-3">
+                            </div>
+                            <div>
+                                <label for="prenom" class="block text-sm font-medium mb-2">Prénom * </label>
+                                <input type="text" id="prenom" name="prenom" maxlength="100" required placeholder="Prénom" class="w-full border border-gray-200 rounded-lg p-3">
+                            </div>
+                            <div>
+                                <label for="telephone" class="block text-sm font-medium mb-2"> Téléphone *</label>
+                                <input type="tel" id="telephone" name="telephone" maxlength="20" required placeholder="06XXXXXXXX" class="w-full border border-gray-200 rounded-lg p-3">
+                            </div>
+                            <div>
+                                <label for="email" class="block text-sm font-medium mb-2"> Email</label>
+                                <input type="email" id="email" name="email" maxlength="150" placeholder="exemple@email.com" class="w-full border border-gray-200 rounded-lg p-3">
+                            </div>
+                            <div>
+                                <label for="ville" class="block text-sm font-medium mb-2">Ville</label>
+                                <input type="text" id="ville" name="ville" maxlength="100" placeholder="Ville" class="w-full border border-gray-200 rounded-lg p-3">
+                            </div>
+                            <div>
+                                <label for="date_permis" class="block text-sm font-medium mb-2">Date de permis</label>
+                                <input type="date" id="date_permis" name="date_permis" class="w-full border border-gray-200 rounded-lg p-3">
+                            </div>
+                            <div>
+                                <label for="source" class="block text-sm font-medium mb-2">Source</label>
+                                <input type="text" id="source" name="source" maxlength="50" placeholder="Ex: Réseaux sociaux" class="w-full border border-gray-200 rounded-lg p-3">
+                            </div>
+                        </div>
+
+                        <div>
+                            <label for="remarque" class="block text-sm font-medium mb-2"> Remarque</label>
+                            <textarea id="remarque" name="remarque" rows="3" class="w-full border border-gray-200 rounded-lg p-3" placeholder="Ajouter une remarque..."></textarea>
+                        </div>
+
+                        <div class="flex justify-end gap-3 pt-4">
+                            <button type="button" id="cancel-client-dialog" class="px-5 py-3 rounded-lg border border-gray-300 hover:bg-gray-100"> Annuler </button>
+                            <button type="submit" name="ajouter_client" class="px-5 py-3 rounded-lg bg-blue-600 text-white hover:bg-blue-700"> Enregistrer</button>
+                        </div>
+
+                    </form>
+                </dialog>
+
+                <!-- Véhicules -->
+                <section id="vehicules" class="bg-white rounded-xl p-6 shadow-sm mb-6">
+                    <div class="flex justify-between items-center mb-6">
+                        <h2 class="text-xl font-bold text-[#10264B]">Gestion des véhicules</h2>
+                        <button type="button" id="open-vehicule-dialog" class="bg-blue-600 text-white px-4 py-2 rounded-lg hover:bg-blue-700">+ Ajouter un véhicule</button>
+                    </div>
+
+                    <div class="overflow-x-auto">
+                        <table class="w-full text-left">
+                            <thead class="bg-slate-100 text-slate-600">
+                                <tr>
+                                    <th class="p-3">Immatriculation</th>
+                                    <th class="p-3">Marque</th>
+                                    <th class="p-3">Modèle</th>
+                                    <th class="p-3">Année</th>
+                                    <th class="p-3">Prix / jour</th>
+                                    <th class="p-3">Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                            </tbody>
+                        </table>
+                    </div>
+                </section>
+
+                <dialog id="vehicule-dialog" class="w-full max-w-2xl rounded-2xl p-6 m-auto shadow-xl backdrop:bg-black/50">
+                    <div class="flex justify-between items-center mb-6">
+                        <h2 id="vehicule-dialog-title" class="text-xl font-bold text-[#10264B]"> Ajouter un véhicule </h2>
+                    </div>
+
+                    <form method="POST" action="" class="space-y-4">
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                            <div>
+                                <label for="immatriculation" class="block text-sm font-medium mb-2"> Immatriculation * </label>
+                                <input type="text" id="immatriculation" name="immatriculation" required placeholder="12345-A-6" class="w-full border border-gray-200 rounded-lg p-3">
+                            </div>
+                            <div>
+                                <label for="marque" class="block text-sm font-medium mb-2"> Marque *</label>
+                                <input type="text" id="marque" name="marque" maxlength="50" required placeholder="Ex: Dacia" class="w-full border border-gray-200 rounded-lg p-3">
+                            </div>
+                            <div>
+                                <label for="modele" class="block text-sm font-medium mb-2"> Modèle * </label>
+                                <input type="text" id="modele" name="modele" maxlength="100" required placeholder="Ex: Logan" class="w-full border border-gray-200 rounded-lg p-3">
+                            </div>
+                            <div>
+                                <label for="annee" class="block text-sm font-medium mb-2"> Année *</label>
+                                <input type="number" id="annee" name="annee" required placeholder="Ex: 2022" class="w-full border border-gray-200 rounded-lg p-3"> 
+                            </div>
+                            <div>
+                                <label for="carburant" class="block text-sm font-medium mb-2"> Carburant *</label>
+                                <input type="text" id="carburant" name="carburant" maxlength="30" required placeholder="Ex: Diesel" class="w-full border border-gray-200 rounded-lg p-3">
+                            </div>
+                            <div>
+                                <label for="couleur" class="block text-sm font-medium mb-2"> Couleur</label>
+                                <input type="text" id="couleur" name="couleur" maxlength="30" placeholder="Ex: Blanc" class="w-full border border-gray-200 rounded-lg p-3">
+                            </div>
+                            <div>
+                                <label for="prix_jour_centimes" class="block text-sm font-medium mb-2"> Prix par jour (centimes) *</label>
+                                <input type="number" id="prix_jour_centimes" name="prix_jour_centimes" min="20000" max="80000" required placeholder="Ex: 30000" class="w-full border border-gray-200 rounded-lg p-3">
+                            </div>
+                            <div>
+                                <label for="kilometrage" class="block text-sm font-medium mb-2"> Kilométrage * </label>
+                                <input type="number" id="kilometrage" name="kilometrage" min="0" required placeholder="Ex: 45000" class="w-full border border-gray-200 rounded-lg p-3">
+                            </div>
+                        </div>
+
+                        <div class="flex justify-end gap-3 pt-4">
+                            <button type="button" id="cancel-vehicule-dialog" class="px-5 py-3 rounded-lg border border-gray-300 hover:bg-gray-100"> Annuler</button>
+                            <button type="submit" name="ajouter_vehicule" class="px-5 py-3 rounded-lg bg-blue-600 text-white hover:bg-blue-700"> Enregistrer</button>
+
+                        </div>
+
+                    </form>
+                </dialog>
+
+                <!-- Réservations -->
+                <section id="reservations" class="bg-white rounded-xl p-6 shadow-sm mb-6">
+                    <div class="flex justify-between items-center mb-6">
+                        <h2 class="text-xl font-bold text-[#10264B]">Gestion des réservations</h2>
+                        <button type="button" id="open-reservation-dialog" class="bg-blue-600 text-white px-4 py-2 rounded-lg hover:bg-blue-700">+ Nouvelle réservation</button>
+                    </div>
+
+                    <div class="overflow-x-auto">
+                        <table class="w-full text-left">
+                            <thead class="bg-slate-100 text-slate-600">
+                                <tr>
+                                    <th class="p-3">Référence</th>
+                                    <th class="p-3">Client</th>
+                                    <th class="p-3">Véhicule</th>
+                                    <th class="p-3">Date début</th>
+                                    <th class="p-3">Date fin</th>
+                                    <th class="p-3">Statut</th>
+                                    <th class="p-3">Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                            </tbody>
+                        </table>
+                    </div>
+                </section>
+
+                <dialog id="reservation-dialog" class="w-full max-w-2xl rounded-2xl p-6 m-auto shadow-xl backdrop:bg-black/50">
+                    <div class="flex justify-between items-center mb-6">
+                        <h2 id="reservation-dialog-title" class="text-xl font-bold text-[#10264B]"> Ajouter une réservation </h2>
+                    </div>
+
+                    <form method="POST" action="" class="space-y-4">
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                            <div>
+                                <label for="ref_reservation" class="block text-sm font-medium mb-2"> Référence réservation *</label>
+                                <input type="text" id="ref_reservation" name="ref" maxlength="10" required placeholder="Ex: R023" class="w-full border border-gray-200 rounded-lg p-3">
+                            </div>
+                            <div>
+                                <label for="telephone_client" class="block text-sm font-medium mb-2"> Client *</label>
+                                <select id="telephone_client" name="telephone_client" required class="w-full border border-gray-200 rounded-lg p-3">
+                                    <option value="">Sélectionner un client</option>
+                                </select>
+                            </div>
+                            <div>
+                                <label for="immatriculation_reservation" class="block text-sm font-medium mb-2"> Véhicule *</label>
+                                <select id="immatriculation_reservation" name="immatriculation" required class="w-full border border-gray-200 rounded-lg p-3">
+                                    <option value="">Sélectionner un véhicule</option>
+                                </select>
+                            </div>
+                            <div>
+                                <label for="date_debut" class="block text-sm font-medium mb-2">Date début *</label>
+                                <input type="date" id="date_debut" name="date_debut" required class="w-full border border-gray-200 rounded-lg p-3">
+                            </div>
+                            <div>
+                                <label for="date_fin" class="block text-sm font-medium mb-2">Date fin *</label>
+                                <input type="date" id="date_fin" name="date_fin" required class="w-full border border-gray-200 rounded-lg p-3">
+                            </div>
+                            <div>
+                                <label for="prix_reservation" class="block text-sm font-medium mb-2"> Prix par jour (centimes) *</label>
+                                <input type="number" id="prix_reservation" name="prix_jour_centimes" min="20000" max="80000" required placeholder="Ex: 30000" class="w-full border border-gray-200 rounded-lg p-3">
+                            </div>
+                            <div>
+                                <label for="caution_centimes" class="block text-sm font-medium mb-2"> Caution (centimes) *</label>
+                                <input type="number" id="caution_centimes" name="caution_centimes" min="0" max="500000" required placeholder="Ex: 100000" class="w-full border border-gray-200 rounded-lg p-3">
+                            </div>
+                            <div>
+                                <label for="statut_reservation" class="block text-sm font-medium mb-2"> Statut *</label>
+                                <select id="statut_reservation" name="statut" required class="w-full border border-gray-200 rounded-lg p-3">
+                                    <option value="en_attente">En attente</option>
+                                    <option value="confirmee">Confirmée</option>
+                                    <option value="en_cours">En cours</option>
+                                    <option value="terminee">Terminée</option>
+                                    <option value="annulee">Annulée</option>
+                                </select>
+                            </div>
+
+                        </div>
+
+                        <div>
+                            <label for="note_reservation" class="block text-sm font-medium mb-2"> Note</label>
+                            <textarea id="note_reservation" name="note" rows="3" class="w-full border border-gray-200 rounded-lg p-3" placeholder="Ajouter une note..."></textarea>
+                        </div>
+                        <div class="flex justify-end gap-3 pt-4">
+                            <button type="button" id="cancel-reservation-dialog" class="px-5 py-3 rounded-lg border border-gray-300 hover:bg-gray-100"> Annuler </button>
+                            <button type="submit" name="ajouter_reservation" class="px-5 py-3 rounded-lg bg-blue-600 text-white hover:bg-blue-700"> Enregistrer</button>
+                         </div>
+
+                    </form>
+                </dialog>
+
+                <!-- Paiements -->
+                <section id="paiements" class="bg-white rounded-xl p-6 shadow-sm mb-6">
+                    <div class="flex justify-between items-center mb-6">
+                        <h2 class="text-xl font-bold text-[#10264B]">Gestion des paiements</h2>
+                        <button type="button" id="open-paiement-dialog" class="bg-blue-600 text-white px-4 py-2 rounded-lg hover:bg-blue-700">+ Ajouter un paiement</button>
+                    </div>
+
+                    <div class="overflow-x-auto">
+                        <table class="w-full text-left">
+                            <thead class="bg-slate-100 text-slate-600">
+                                <tr>
+                                    <th class="p-3">Référence</th>
+                                    <th class="p-3">Réservation</th>
+                                    <th class="p-3">Date paiement</th>
+                                    <th class="p-3">Montant (centimes)</th>
+                                    <th class="p-3">Mode de paiement</th>
+                                    <th class="p-3">Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                            </tbody>
+                        </table>
+                    </div>
+                </section>
+
+                <dialog id="paiement-dialog" class="w-full max-w-2xl rounded-2xl p-6 m-auto shadow-xl backdrop:bg-black/50">
+                    <div class="flex justify-between items-center mb-6">
+                        <h2 id="paiement-dialog-title" class="text-xl font-bold text-[#10264B]"> Ajouter un paiement</h2>
+                    </div>
+
+                    <form method="POST" action="" class="space-y-4">
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                            <div>
+                                <label for="ref_paiement" class="block text-sm font-medium mb-2"> Référence paiement *</label>
+                                <input type="text" id="ref_paiement" name="ref" maxlength="10" required placeholder="Ex: P019" class="w-full border border-gray-200 rounded-lg p-3">
+                            </div>
+                            <div>
+                                <label for="reservation_paiement" class="block text-sm font-medium mb-2">Réservation *</label>
+                                <select id="reservation_paiement" name="ref_reservation" required class="w-full border border-gray-200 rounded-lg p-3">
+                                    <option value="">Sélectionner une réservation</option>
+                                </select>
+                            </div>
+                            <div>
+                                <label for="date_paiement" class="block text-sm font-medium mb-2"> Date paiement *</label>
+                                <input type="date" id="date_paiement" name="date_paiement" required class="w-full border border-gray-200 rounded-lg p-3">
+                            </div>
+                            <div>
+                                <label for="montant_centimes" class="block text-sm font-medium mb-2"> Montant (centimes) * </label>
+                                <input type="number" id="montant_centimes" name="montant_centimes" min="1" required placeholder="Ex: 150000" class="w-full border border-gray-200 rounded-lg p-3">
+                            </div>
+                            <div>
+                                <label for="mode_paiement" class="block text-sm font-medium mb-2">Mode de paiement *</label>
+                                <select id="mode_paiement" name="mode" required class="w-full border border-gray-200 rounded-lg p-3">
+                                    <option value="">Sélectionner un mode</option>
+                                    <option value="especes">Espèces</option>
+                                    <option value="carte">Carte</option>
+                                    <option value="virement">Virement</option>
+                                </select>
+                            </div>
+                        </div>
+                        <div class="flex justify-end gap-3 pt-4">
+                            <button type="button" id="cancel-paiement-dialog" class="px-5 py-3 rounded-lg border border-gray-300 hover:bg-gray-100"> Annuler</button>
+                            <button type="submit" name="ajouter_paiement" class="px-5 py-3 rounded-lg bg-blue-600 text-white hover:bg-blue-700"> Enregistrer</button>
+                        </div>
+
+                    </form>
+                </dialog>
+
+                <!-- Entretiens -->
+                <section id="entretiens" class="bg-white rounded-xl p-6 shadow-sm mb-6">
+                    <div class="flex justify-between items-center mb-6">
+                        <h2 class="text-xl font-bold text-[#10264B]">Gestion des entretiens</h2>
+                        <button type="button" id="open-entretien-dialog" class="bg-blue-600 text-white px-4 py-2 rounded-lg hover:bg-blue-700"> + Ajouter un entretien</button>
+                    </div>
+
+                    <div class="overflow-x-auto">
+                        <table class="w-full text-left">
+                            <thead class="bg-slate-100 text-slate-600">
+                                <tr>
+                                    <th class="p-3">Référence</th>
+                                    <th class="p-3">Véhicule</th>
+                                    <th class="p-3">Type</th>
+                                    <th class="p-3">Date prévue</th>
+                                    <th class="p-3">Date réalisée</th>
+                                    <th class="p-3">Coût (centimes)</th>
+                                    <th class="p-3">Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                            </tbody>
+                        </table>
+                    </div>
+                </section>
+
+                <dialog id="entretien-dialog" class="w-full max-w-2xl rounded-2xl p-6 m-auto shadow-xl backdrop:bg-black/50">
+                    <div class="flex justify-between items-center mb-6">
+                        <h2 id="entretien-dialog-title" class="text-xl font-bold text-[#10264B]"> Ajouter un entretien</h2>
+                    </div>
+                    <form method="POST" action="" class="space-y-4">
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                            <div>
+                                <label for="ref_entretien" class="block text-sm font-medium mb-2">Référence entretien *</label>
+                                <input type="text" id="ref_entretien" name="ref" maxlength="10" required placeholder="Ex: E010" class="w-full border border-gray-200 rounded-lg p-3">
+                            </div>
+                            <div>
+                                <label for="immatriculation_entretien" class="block text-sm font-medium mb-2"> Véhicule *</label>
+                                <select id="immatriculation_entretien" name="immatriculation" required class="w-full border border-gray-200 rounded-lg p-3">
+                                    <option value="">Sélectionner un véhicule</option>
+                                </select>
+                            </div>
+                            <div>
+                                <label for="type_entretien" class="block text-sm font-medium mb-2">Type d'entretien *</label>
+                                <input type="text" id="type_entretien" name="type" maxlength="100" required placeholder="Ex: Vidange" class="w-full border border-gray-200 rounded-lg p-3">
+                            </div>
+                            <div>
+                                <label for="date_prevue" class="block text-sm font-medium mb-2"> Date prévue *</label>
+                                <input type="date" id="date_prevue" name="date_prevue" required class="w-full border border-gray-200 rounded-lg p-3">
+                            </div>
+                            <div>
+                                <label for="date_realisee" class="block text-sm font-medium mb-2"> Date réalisée</label>
+                                <input type="date" id="date_realisee" name="date_realisee" class="w-full border border-gray-200 rounded-lg p-3">
+                            </div>
+                            <div>
+                                <label for="cout_centimes" class="block text-sm font-medium mb-2"> Coût (centimes) * </label>
+                                <input type="number" id="cout_centimes" name="cout_centimes" min="0" required placeholder="Ex: 50000" class="w-full border border-gray-200 rounded-lg p-3">
+                            </div>
+                        </div>
+                        <div>
+                            <label for="detail_entretien" class="block text-sm font-medium mb-2"> Détails</label>
+                            <textarea id="detail_entretien" name="detail" rows="3" class="w-full border border-gray-200 rounded-lg p-3" placeholder="Ajouter des détails..."></textarea>
+                        </div>
+
+                        <div class="flex justify-end gap-3 pt-4">
+                            <button type="button" id="cancel-entretien-dialog" class="px-5 py-3 rounded-lg border border-gray-300 hover:bg-gray-100"> Annuler</button>
+                            <button type="submit" name="ajouter_entretien" class="px-5 py-3 rounded-lg bg-blue-600 text-white hover:bg-blue-700"> Enregistrer </button>
+
+                        </div>
+
+                    </form>
+                </dialog>
+
+                <footer class="mt-10 border-t border-slate-200 py-6 text-center">
+                    <p class="text-sm text-slate-500">© 2026 <span class="font-semibold text-[#10264B]">Kraya</span>.Tous droits réservés.</p>
+                    <p class="text-xs text-slate-400 mt-2">Agence de location de voitures à Nador</p>
+                </footer>
+        </main>
+    </div>
+    <script>
+        // Récupérer les boutons et les dialogs
+        const dialogs = [
+            {
+                openButton: "open-client-dialog",
+                dialog: "client-dialog",
+                cancelButton: "cancel-client-dialog"
+            },
+            {
+                openButton: "open-vehicule-dialog",
+                dialog: "vehicule-dialog",
+                cancelButton: "cancel-vehicule-dialog"
+            },
+            {
+                openButton: "open-reservation-dialog",
+                dialog: "reservation-dialog",
+                cancelButton: "cancel-reservation-dialog"
+            },
+            {
+                openButton: "open-paiement-dialog",
+                dialog: "paiement-dialog",
+                cancelButton: "cancel-paiement-dialog"
+            },
+            {
+                openButton: "open-entretien-dialog",
+                dialog: "entretien-dialog",
+                cancelButton: "cancel-entretien-dialog"
+            }
+        ];
+        // Ouvrir et fermer chaque dialog
+        dialogs.forEach(function(item) {
+            const openButton = document.getElementById(item.openButton);
+            const dialog = document.getElementById(item.dialog);
+            const cancelButton = document.getElementById(item.cancelButton);
+            openButton.addEventListener("click", function() {
+                dialog.showModal();
+            });
+            cancelButton.addEventListener("click", function() {
+                dialog.close();
+            });
+        });
+        const sidebar = document.getElementById("sidebar");
+        const openSidebar = document.getElementById("open-sidebar");
+        const overlay = document.getElementById("sidebar-overlay");
+
+        openSidebar.addEventListener("click", function() {
+            sidebar.classList.remove("-translate-x-full");
+            overlay.classList.remove("hidden");
+        });
+
+        overlay.addEventListener("click", function() {
+            sidebar.classList.add("-translate-x-full");
+            overlay.classList.add("hidden");
+        });
+    </script>
+
+</body>
+</html>
