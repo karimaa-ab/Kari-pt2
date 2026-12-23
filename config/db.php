@@ -21,4 +21,13 @@ function db(){
     return $pdo;
 }
 
+function redirect($url){
+    header("Location: ". $url);
+    exit;
+}
+
+function e($value){
+    return htmlspecialchars($value, ENT_QUOTES, 'UTF-(');
+}
+
 
