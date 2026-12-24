@@ -1,3 +1,11 @@
+<?php
+    require_once __DIR__ . '/config/db.php';
+    $pdo = db();
+    require_once __DIR__ . '/actions/client_actions.php';
+    handleClientActions($pdo);
+    $clients = $pdo->query('SELECT * FROM client')->fetchAll();
+?>
+
 <!DOCTYPE html>
 <html lang="fr">
 <head>
@@ -75,18 +83,37 @@
                     </div>
 
                     <div class="overflow-x-auto">
-                        <table class="w-full text-left">
+                        <table class="w-full min-w-[1000px] text-sm text-left">
                             <thead class="bg-slate-100 text-slate-600">
                                 <tr>
-                                    <th class="p-3">Référence</th>
-                                    <th class="p-3">Nom complet</th>
-                                    <th class="p-3">Téléphone</th>
-                                    <th class="p-3">Email</th>
-                                    <th class="p-3">Ville</th>
-                                    <th class="p-3">Actions</th>
+                                    <th class="px-3 py-3">Référence</th>
+                                    <th class="px-3 py-3">Nom complet</th>
+                                    <th class="px-3 py-3">Téléphone</th>
+                                    <th class="px-3 py-3">Email</th>
+                                    <th class="px-3 py-3">Ville</th>
+                                    <th class="px-3 py-3">Date permis</th>
+                                    <th class="px-3 py-3">Source</th>
+                                    <th class="px-3 py-3">Remarque</th>
+                                    <th class="px-3 py-3">Actions</th>
                                 </tr>
                             </thead>
                             <tbody>
+                                <?php foreach ($clients as $client): ?>
+                                    <tr class="border-b border-slate-200 hover:bg-slate-50">
+                                        <td class="px-3 py-3 whitespace-nowrap"><?= e($client['ref_carnet']) ?></td>
+                                        <td class="px-3 py-3 whitespace-nowrap"> <?= e($client['nom'] . ' ' . $client['prenom']) ?></td>
+                                        <td class="px-3 py-3 whitespace-nowrap"><?= e($client['telephone']) ?></td>
+                                        <td class="px-3 py-3 whitespace-nowrap"> <?= e($client['email']) ?></td>
+                                        <td class="px-3 py-3 whitespace-nowrap"><?= e($client['ville']) ?></td>
+                                        <td class="px-3 py-3 whitespace-nowrap"><?= e($client['date_permis']) ?> </td>
+                                        <td class="px-3 py-3"> <?= e($client['source']) ?></td>
+                                        <td class="px-3 py-3"><?= e($client['remarque']) ?></td>
+                                        <td class="px-3 py-3 whitespace-nowrap">
+                                            <button type="button">Modifier</button>
+                                            <button type="button">Supprimer</button>
+                                        </td>
+                                    </tr>
+                                <?php endforeach; ?>
                             </tbody>
                         </table>
                     </div>

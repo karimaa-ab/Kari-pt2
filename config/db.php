@@ -27,7 +27,7 @@ function redirect($url){
 }
 
 function e($value){
-    return htmlspecialchars($value, ENT_QUOTES, 'UTF-(');
+    return htmlspecialchars($value, ENT_QUOTES, 'UTF-8');
 }
 
 
