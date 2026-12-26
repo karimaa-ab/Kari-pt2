@@ -50,5 +50,28 @@
             redirect('index.php');
       }
     }
+    if (isset($_POST['supprimer_client'])) {
+        $ref_suppression = $_POST['ref_suppression'];
+    // Récupérer le téléphone du client
+        $sql = "SELECT telephone FROM client WHERE ref_carnet = :ref";
+        $stmt = $pdo->prepare($sql);
+        $stmt->execute([':ref' => $ref_suppression]);
+
+        $telephone = $stmt->fetchColumn();
+    // Vérifier les réservations du client
+        $sql = "SELECT COUNT(*) FROM reservation WHERE telephone_client = :telephone";
+        $stmt = $pdo->prepare($sql);
+        $stmt->execute([':telephone' => $telephone]);
+        $nombreReservations = $stmt->fetchColumn();
+
+        if ($nombreReservations > 0) {
+            $_SESSION['errors'] = ['suppression' => 'Impossible de supprimer ce client car il possède des réservations.'];
+        } else {
+            $sql = "DELETE FROM client WHERE ref_carnet = :ref";
+            $stmt = $pdo->prepare($sql);
+            $stmt->execute([':ref' => $ref_suppression]);
+        }
+        redirect('index.php');
+    }
     return $errors;
  }   

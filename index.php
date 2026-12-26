@@ -63,6 +63,9 @@
                         <h2 class="text-xl font-bold text-[#10264B]">Gestion des clients</h2>
                         <button type="button" id="open-client-dialog" class="bg-blue-600 text-white px-4 py-2 rounded-lg hover:bg-blue-700"> + Ajouter un client</button>
                     </div>
+                    <?php if (isset($errors['suppression'])): ?>
+                        <div class="bg-red-100 border border-red-400 text-red-700 rounded-lg p-4 mb-4"><?= e($errors['suppression']) ?></div>
+                    <?php endif; ?>
 
                     <div class="overflow-x-auto">
                         <table class="w-full min-w-[1000px] text-sm text-left">
@@ -92,7 +95,7 @@
                                         <td class="px-3 py-3"><?= e($client['remarque']) ?></td>
                                         <td class="px-3 py-3 whitespace-nowrap">
 
-                                            <button type="button" class="edit-client"
+                                            <button type="button" class="edit-client text-blue-600 hover:text-blue-800"
                                                 data-ref="<?= e($client['ref_carnet']) ?>"
                                                 data-nom="<?= e($client['nom']) ?>"
                                                 data-prenom="<?= e($client['prenom']) ?>"
@@ -103,8 +106,11 @@
                                                 data-source="<?= e($client['source']) ?>"
                                                 data-remarque="<?= e($client['remarque']) ?>"
                                               >Modifier
-                                            </button>-
-                                            <button type="button">Supprimer</button>
+                                            </button>
+                                            <form method="POST" action="">
+                                                <input type="hidden" name="ref_suppression" value="<?= e($client['ref_carnet']) ?>">
+                                                <button type="submit" name="supprimer_client" class="text-red-600 hover:text-red-800">Supprimer</button>
+                                            </form>
                                         </td>
                                     </tr>
                                 <?php endforeach; ?>
@@ -120,7 +126,7 @@
 
                     <form method="POST" action="" class="space-y-4">
                         <input type="hidden" name="ancienne_ref" id="ancienne_ref">
-                        <?php if (!empty($errors)): ?>
+                        <?php if (!empty($errors) && !isset($errors['suppression'])): ?>
                             <div class="bg-red-100 border border-red-400 text-red-700 rounded-lg p-4">
                                 <ul class="list-disc pl-5">
                                     <?php foreach ($errors as $error): ?>
@@ -176,7 +182,7 @@
 
                     </form>
                 </dialog>
-                <?php if (!empty($errors)): ?>
+                <?php if (!empty($errors) && !isset($errors['suppression'])): ?>
                     <script> document.getElementById('client-dialog').showModal();</script>
                 <?php endif; ?>
 
