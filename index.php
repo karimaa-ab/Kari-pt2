@@ -1,8 +1,13 @@
 <?php
+    session_start();
     require_once __DIR__ . '/config/db.php';
     $pdo = db();
     require_once __DIR__ . '/actions/client_actions.php';
-    handleClientActions($pdo);
+    $errors = handleClientActions($pdo);
+    if (isset($_SESSION['errors'])) {
+        $errors = $_SESSION['errors'];
+        unset($_SESSION['errors']);
+    }
     $clients = $pdo->query('SELECT * FROM client')->fetchAll();
 ?>
 
@@ -23,8 +28,6 @@
                 <p class="text-sm text-slate-300 mt-2"> Agence de Location de Voitures </p>
             </div>
             <nav class="px-4 mt-6">
-                <a href="#dashboard" class="block hover:bg-blue-600 rounded-xl px-4 py-3 mb-3">Tableau de bord</a>
-
                 <a href="#clients" class="block px-4 py-3 mb-2 hover:bg-blue-600 rounded-xl">Clients</a>
 
                 <a href="#vehicules" class="block px-4 py-3 mb-2 hover:bg-blue-600 rounded-xl"> Véhicules</a>
@@ -53,30 +56,9 @@
                         <a href="#reservations" class="mt-2 py-2 px-4 bg-blue-600 rounded-full text-white text-base  ">Nouvelle réservation </a>
                     </div>
                 </section>
-    
-                <section id="dashboard" class="mb-6 mt-4 md:mb-8" >
-                    <div class="grid grid-cols-1 md:grid-cols-4 gap-6">
-                        <article class="bg-green-100 rounded-lg p-4 shadow-sm border border-green-200">
-                            <p class="text-sm text-black text-center ">Véhicules disponibles</p>
-                            <p id="car-dispo" class="text-center font-bold"></p>
-                        </article>
-                        <article class="rounded-lg p-4 border border-blue-200 bg-blue-100 shadow-sm">
-                            <p class="text-sm text-black text-center">Réservations totales</p>
-                            <p id="total-reserv" class="text-center font-bold"></p>
-                        </article>
-                        <article class="rounded-lg p-4 border border-orange-200 bg-orange-100 shadow-sm">
-                            <p class="text-sm text-black text-center">Chiffre d'affaires</p>
-                            <p id="chiffre-affaires" class="text-center font-bold"></p>
-                        </article>
-                        <article class="rounded-lg p-4 border border-purple-200 bg-purple-100 shadow-sm">
-                            <p class="text-sm text-black text-center">Entretiens réalisées</p>
-                            <p id="entr-realise" class="text-center font-bold"></p>
-                        </article>                        
-                    </div>
-                </section>
 
                 <!-- Clients -->
-                <section id="clients" class="bg-white rounded-xl p-6 shadow-sm mb-6">
+                <section id="clients" class="bg-white rounded-xl p-6 shadow-sm mb-6 mt-8">
                     <div class="flex justify-between items-center mb-6">
                         <h2 class="text-xl font-bold text-[#10264B]">Gestion des clients</h2>
                         <button type="button" id="open-client-dialog" class="bg-blue-600 text-white px-4 py-2 rounded-lg hover:bg-blue-700"> + Ajouter un client</button>
@@ -109,7 +91,19 @@
                                         <td class="px-3 py-3"> <?= e($client['source']) ?></td>
                                         <td class="px-3 py-3"><?= e($client['remarque']) ?></td>
                                         <td class="px-3 py-3 whitespace-nowrap">
-                                            <button type="button">Modifier</button>
+
+                                            <button type="button" class="edit-client"
+                                                data-ref="<?= e($client['ref_carnet']) ?>"
+                                                data-nom="<?= e($client['nom']) ?>"
+                                                data-prenom="<?= e($client['prenom']) ?>"
+                                                data-telephone="<?= e($client['telephone']) ?>"
+                                                data-email="<?= e($client['email']) ?>"
+                                                data-ville="<?= e($client['ville']) ?>"
+                                                data-date="<?= e($client['date_permis']) ?>"
+                                                data-source="<?= e($client['source']) ?>"
+                                                data-remarque="<?= e($client['remarque']) ?>"
+                                              >Modifier
+                                            </button>-
                                             <button type="button">Supprimer</button>
                                         </td>
                                     </tr>
@@ -125,6 +119,16 @@
                     </div>
 
                     <form method="POST" action="" class="space-y-4">
+                        <input type="hidden" name="ancienne_ref" id="ancienne_ref">
+                        <?php if (!empty($errors)): ?>
+                            <div class="bg-red-100 border border-red-400 text-red-700 rounded-lg p-4">
+                                <ul class="list-disc pl-5">
+                                    <?php foreach ($errors as $error): ?>
+                                        <li><?= e($error) ?></li>
+                                    <?php endforeach; ?>
+                                </ul>
+                            </div>
+                        <?php endif; ?>
                         <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
                             <div>
                                 <label for="ref_carnet" class="block text-sm font-medium mb-2">Référence client *</label>
@@ -172,6 +176,9 @@
 
                     </form>
                 </dialog>
+                <?php if (!empty($errors)): ?>
+                    <script> document.getElementById('client-dialog').showModal();</script>
+                <?php endif; ?>
 
                 <!-- Véhicules -->
                 <section id="vehicules" class="bg-white rounded-xl p-6 shadow-sm mb-6">
@@ -520,10 +527,33 @@
             const dialog = document.getElementById(item.dialog);
             const cancelButton = document.getElementById(item.cancelButton);
             openButton.addEventListener("click", function() {
+                if (item.dialog === "client-dialog") {
+                    document.getElementById("client-dialog-title").textContent = "Ajouter un client";
+                    document.getElementById("ancienne_ref").value = "";
+                }
                 dialog.showModal();
             });
             cancelButton.addEventListener("click", function() {
                 dialog.close();
+            });
+        });
+        const editButtons = document.querySelectorAll(".edit-client");
+        editButtons.forEach(function(button) {
+            button.addEventListener("click", function() {
+                const reference = button.dataset.ref;
+                document.getElementById("ancienne_ref").value = reference;
+                document.getElementById("ref_carnet").value = button.dataset.ref;
+                document.getElementById("nom").value = button.dataset.nom;
+                document.getElementById("prenom").value = button.dataset.prenom;
+                document.getElementById("telephone").value = button.dataset.telephone;
+                document.getElementById("email").value = button.dataset.email;
+                document.getElementById("ville").value = button.dataset.ville;
+                document.getElementById("date_permis").value = button.dataset.date;
+                document.getElementById("source").value = button.dataset.source;
+                document.getElementById("remarque").value = button.dataset.remarque;
+                document.getElementById("ancienne_ref").value = reference;
+                document.getElementById("client-dialog-title").textContent = "Modifier un client";
+                document.getElementById("client-dialog").showModal();
             });
         });
         const sidebar = document.getElementById("sidebar");
