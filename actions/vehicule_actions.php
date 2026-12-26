@@ -28,8 +28,7 @@ function handleVehiculeActions(PDO $pdo) {
 
         if ($prix === false) {
             $errors['prix_jour_centimes'] = 'Le prix doit être un entier entre 20000 et 80000 centimes.';
-        }
-
+        }        
         if (empty($errors)) {
           try{
             if($ancienne_immatriculation !== ''){
@@ -74,6 +73,25 @@ function handleVehiculeActions(PDO $pdo) {
             }
           }     
 
+        }
+    }
+    if (isset($_POST['supprimer_vehicule'])) {
+        $immatriculation = $_POST['immatriculation_supprimer'];
+        $stmt = $pdo->prepare('SELECT COUNT(*) FROM reservation WHERE immatriculation = :immatriculation');
+        $stmt->execute([ ':immatriculation' => $immatriculation]);
+        $nbReservations = $stmt->fetchColumn();
+
+        if ($nbReservations > 0) {
+            $errors['suppression'] = 'Impossible de supprimer ce véhicule car il possède des réservations.';
+        }else{
+            try{
+                $stmt = $pdo->prepare('DELETE FROM vehicule WHERE immatriculation = :immatriculation');
+                $stmt->execute([':immatriculation' => $immatriculation]);
+                redirect('index.php');
+            }catch(PDOException $e){
+                error_log($e->getMessage());
+                $errors['suppression'] = 'Impossible de supprimer ce véhicule car il est lié à des entretiens.';
+            }
         }
     }
     if (!empty($errors)) {

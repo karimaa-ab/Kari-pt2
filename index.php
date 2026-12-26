@@ -201,6 +201,9 @@
                     </div>
 
                     <div class="overflow-x-auto">
+                        <?php if (isset($errorsV['suppression'])): ?>
+                            <div class="bg-red-100 border border-red-400 text-red-700 rounded-lg p-4 mb-4"><?= e($errorsV['suppression']) ?></div>
+                        <?php endif; ?>
                         <table class="w-full text-left">
                            <thead class="bg-slate-100 text-slate-600">
                                 <tr>
@@ -238,7 +241,10 @@
                                                     data-kilometrage="<?= e($vehicule['kilometrage']) ?>"
                                                 >Modifier
                                                 </button>
-                                                <button>Supprimer</button>
+                                                <form method="POST" onsubmit="return confirm('Voulez-vous vraiment supprimer ce véhicule ?');">
+                                                    <input type="hidden" name="immatriculation_supprimer" value="<?= e($vehicule['immatriculation']) ?>">
+                                                    <button type="submit" name="supprimer_vehicule" class="text-red-600 hover:text-red-800"> Supprimer</button>
+                                                </form>
                                             </td>
                                     </tr>
                                 <?php endforeach; ?>
@@ -306,8 +312,12 @@
 
                     </form>
                 </dialog>
-                <?php if (!empty($errorsV)): ?>
-                    <script> document.getElementById('vehicule-dialog').showModal(); </script>
+                <?php if (!empty($errorsV) && !isset($errorsV['suppression'])): ?>
+                    <script>
+                        window.addEventListener('DOMContentLoaded', () => {
+                            document.getElementById('vehicule-dialog').showModal();
+                        });
+                    </script>
                 <?php endif; ?>
 
                 <!-- Réservations -->
