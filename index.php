@@ -8,6 +8,12 @@
         $errors = $_SESSION['errors'];
         unset($_SESSION['errors']);
     }
+    require_once __DIR__ . '/actions/vehicule_actions.php';
+    $errorsV = handleVehiculeActions($pdo);
+    if (isset($_SESSION['errorsV'])) {
+        $errorsV = $_SESSION['errorsV'];
+        unset($_SESSION['errorsV']);
+    }
     $clients = $pdo->query('SELECT * FROM client')->fetchAll();
     $vehicules = $pdo->query('SELECT * FROM vehicule')->fetchAll();
 ?>
@@ -220,7 +226,20 @@
                                             <td class="p-3"><?= e($vehicule['couleur']) ?></td>
                                             <td class="p-3"><?= e($vehicule['prix_jour_centimes']) ?></td>
                                             <td class="p-3"><?= e($vehicule['kilometrage']) ?></td>
-                                            <td class="p-3">Actions</td>
+                                            <td class="p-3">
+                                                <button type="button" class="edit-vehicule-button text-blue-600 hover:text-blue-800"
+                                                    data-immatriculation="<?= e($vehicule['immatriculation']) ?>"
+                                                    data-marque="<?= e($vehicule['marque']) ?>"
+                                                    data-modele="<?= e($vehicule['modele']) ?>"
+                                                    data-annee="<?= e($vehicule['annee']) ?>"
+                                                    data-carburant="<?= e($vehicule['carburant']) ?>"
+                                                    data-couleur="<?= e($vehicule['couleur'] ?? '') ?>"
+                                                    data-prix="<?= e($vehicule['prix_jour_centimes']) ?>"
+                                                    data-kilometrage="<?= e($vehicule['kilometrage']) ?>"
+                                                >Modifier
+                                                </button>
+                                                <button>Supprimer</button>
+                                            </td>
                                     </tr>
                                 <?php endforeach; ?>
                             </tbody>
@@ -236,6 +255,14 @@
                     </div>
 
                     <form method="POST" action="" class="space-y-4">
+                        <input type="hidden" name="ancienne_immatriculation" id="ancienne_immatriculation">
+                        <?php if (!empty($errorsV)): ?>
+                            <div class="bg-red-100 border border-red-400 text-red-700 rounded-lg p-4">
+                                <ul class="list-disc pl-5">
+                                    <?php foreach ($errorsV as $error): ?><li><?= e($error) ?></li><?php endforeach; ?>
+                                </ul>
+                            </div>
+                        <?php endif; ?>
                         <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
                             <div>
                                 <label for="immatriculation" class="block text-sm font-medium mb-2"> Immatriculation * </label>
@@ -263,7 +290,7 @@
                             </div>
                             <div>
                                 <label for="prix_jour_centimes" class="block text-sm font-medium mb-2"> Prix par jour (centimes) *</label>
-                                <input type="number" id="prix_jour_centimes" name="prix_jour_centimes" min="20000" max="80000" required placeholder="Ex: 30000" class="w-full border border-gray-200 rounded-lg p-3">
+                                <input type="number" id="prix_jour_centimes" name="prix_jour_centimes" required placeholder="Ex: 30000" class="w-full border border-gray-200 rounded-lg p-3">
                             </div>
                             <div>
                                 <label for="kilometrage" class="block text-sm font-medium mb-2"> Kilométrage * </label>
@@ -279,6 +306,9 @@
 
                     </form>
                 </dialog>
+                <?php if (!empty($errorsV)): ?>
+                    <script> document.getElementById('vehicule-dialog').showModal(); </script>
+                <?php endif; ?>
 
                 <!-- Réservations -->
                 <section id="reservations" class="bg-white rounded-xl p-6 shadow-sm mb-6">
@@ -593,6 +623,26 @@
         overlay.addEventListener("click", function() {
             sidebar.classList.add("-translate-x-full");
             overlay.classList.add("hidden");
+        });
+
+        const editVehiculeButtons = document.querySelectorAll('.edit-vehicule-button');
+        editVehiculeButtons.forEach(button => {
+            button.addEventListener('click', () => {
+                const dialog = document.getElementById('vehicule-dialog');
+                document.getElementById('vehicule-dialog-title').textContent = 'Modifier un véhicule';
+                document.getElementById('ancienne_immatriculation').value = button.dataset.immatriculation;
+
+                document.getElementById('immatriculation').value = button.dataset.immatriculation;
+                document.getElementById('marque').value = button.dataset.marque;
+                document.getElementById('modele').value = button.dataset.modele;
+                document.getElementById('annee').value = button.dataset.annee;
+                document.getElementById('carburant').value = button.dataset.carburant;
+                document.getElementById('couleur').value = button.dataset.couleur;
+                document.getElementById('prix_jour_centimes').value = button.dataset.prix;
+                document.getElementById('kilometrage').value = button.dataset.kilometrage;
+
+                dialog.showModal();
+            });
         });
     </script>
 
