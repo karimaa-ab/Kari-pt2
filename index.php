@@ -9,6 +9,7 @@
         unset($_SESSION['errors']);
     }
     $clients = $pdo->query('SELECT * FROM client')->fetchAll();
+    $vehicules = $pdo->query('SELECT * FROM vehicule')->fetchAll();
 ?>
 
 <!DOCTYPE html>
@@ -195,18 +196,36 @@
 
                     <div class="overflow-x-auto">
                         <table class="w-full text-left">
-                            <thead class="bg-slate-100 text-slate-600">
+                           <thead class="bg-slate-100 text-slate-600">
                                 <tr>
                                     <th class="p-3">Immatriculation</th>
                                     <th class="p-3">Marque</th>
                                     <th class="p-3">Modèle</th>
                                     <th class="p-3">Année</th>
+                                    <th class="p-3">Carburant</th>
+                                    <th class="p-3">Couleur</th>
                                     <th class="p-3">Prix / jour</th>
+                                    <th class="p-3">Kilométrage</th>
                                     <th class="p-3">Actions</th>
                                 </tr>
                             </thead>
                             <tbody>
+                                <?php foreach ($vehicules as $vehicule): ?>
+                                    <tr class="border-b border-slate-200 hover:bg-slate-50">
+                                            <td class="p-3"><?= e($vehicule['immatriculation']) ?></td>
+                                            <td class="p-3"><?= e($vehicule['marque']) ?></td>
+                                            <td class="p-3"><?= e($vehicule['modele']) ?></td>
+                                            <td class="p-3"><?= e($vehicule['annee']) ?></td>
+                                            <td class="p-3"><?= e($vehicule['carburant']) ?></td>
+                                            <td class="p-3"><?= e($vehicule['couleur']) ?></td>
+                                            <td class="p-3"><?= e($vehicule['prix_jour_centimes']) ?></td>
+                                            <td class="p-3"><?= e($vehicule['kilometrage']) ?></td>
+                                            <td class="p-3">Actions</td>
+                                    </tr>
+                                <?php endforeach; ?>
                             </tbody>
+                                
+                            
                         </table>
                     </div>
                 </section>
