@@ -22,15 +22,21 @@
     }
     $clients = $pdo->query('SELECT * FROM client')->fetchAll();
     $vehicules = $pdo->query('SELECT * FROM vehicule')->fetchAll();
-    $stmt = $pdo->prepare("SELECT  r.*, c.nom, c.prenom, v.marque,v.modele
+    $stmt = $pdo->prepare("SELECT  r.*,
+            DATEDIFF(r.date_fin, r.date_debut) * r.prix_jour_centimes AS prix_total_centimes,
+            c.nom, c.prenom, v.marque,v.modele
         FROM reservation r
         INNER JOIN client c ON r.telephone_client = c.telephone
         INNER JOIN vehicule v ON r.immatriculation = v.immatriculation
         ORDER BY r.date_creation DESC"
     );
+    require_once __DIR__ . '/actions/paiement_actions.php';
+    $errorsP = handlePaiementActions($pdo);
+    $paiements = $pdo->query("SELECT * FROM paiement ORDER BY date_paiement DESC")->fetchAll();
+    $reservationsPaiement = $pdo->query("SELECT ref, telephone_client, immatriculation FROM reservation ORDER BY date_creation DESC")->fetchAll();
 
-$stmt->execute();
-$reservations = $stmt->fetchAll();
+    $stmt->execute();
+    $reservations = $stmt->fetchAll();
 ?>
 
 <!DOCTYPE html>
@@ -352,6 +358,7 @@ $reservations = $stmt->fetchAll();
                                     <th class="p-3">Date début</th>
                                     <th class="p-3">Date fin</th>
                                     <th class="p-3">Prix / jour</th>
+                                    <th class="p-3">Prix total</th>
                                     <th class="p-3">Caution</th>
                                     <th class="p-3">Statut</th>
                                     <th class="p-3">Date création</th>
@@ -367,6 +374,7 @@ $reservations = $stmt->fetchAll();
                                         <td class="p-3"><?= e($reservation['date_debut']) ?></td>
                                         <td class="p-3"><?= e($reservation['date_fin']) ?></td>
                                         <td class="p-3"><?= e($reservation['prix_jour_centimes']) ?> centimes</td>
+                                        <td class="p-3"> <?= e($reservation['prix_total_centimes']) ?> centimes</td>
                                         <td class="p-3"><?= e($reservation['caution_centimes']) ?> centimes</td>
                                         <td class="p-3">
                                             <form method="POST" action="" class="flex flex-col gap-2">
@@ -387,7 +395,7 @@ $reservations = $stmt->fetchAll();
                                 <?php endforeach; ?>
                                 <?php if (empty($reservations)): ?>
                                     <tr>
-                                        <td colspan="10" class="p-4 text-center text-gray-500"> Aucune réservation trouvée.</td>
+                                        <td colspan="11" class="p-4 text-center text-gray-500"> Aucune réservation trouvée.</td>
                                     </tr>
                                 <?php endif; ?>
                             </tbody>
@@ -502,10 +510,23 @@ $reservations = $stmt->fetchAll();
                                     <th class="p-3">Date paiement</th>
                                     <th class="p-3">Montant (centimes)</th>
                                     <th class="p-3">Mode de paiement</th>
-                                    <th class="p-3">Actions</th>
                                 </tr>
                             </thead>
                             <tbody>
+                                <?php foreach ($paiements as $paiement): ?>
+                                    <tr class="border-b">
+                                        <td class="p-3"> <?= e($paiement['ref']) ?></td>
+                                        <td class="p-3"><?= e($paiement['ref_reservation']) ?></td>
+                                        <td class="p-3"><?= e($paiement['date_paiement']) ?></td>
+                                        <td class="p-3"><?= e($paiement['montant_centimes']) ?></td>
+                                        <td class="p-3"><?= e($paiement['mode']) ?></td>
+                                    </tr>
+                                <?php endforeach; ?>
+                                <?php if (empty($paiements)): ?>
+                                    <tr>
+                                        <td colspan="5" class="p-4 text-center text-gray-500">Aucun paiement trouvé.</td>
+                                    </tr>
+                                <?php endif; ?>
                             </tbody>
                         </table>
                     </div>
@@ -517,6 +538,15 @@ $reservations = $stmt->fetchAll();
                     </div>
 
                     <form method="POST" action="" class="space-y-4">
+                        <?php if (!empty($errorsP)): ?>
+                            <div class="bg-red-100 border border-red-400 text-red-700 rounded-lg p-4 mb-4">
+                                <ul class="list-disc pl-5">
+                                    <?php foreach ($errorsP as $error): ?>
+                                        <li><?= e($error) ?></li>
+                                    <?php endforeach; ?>
+                                </ul>
+                            </div>
+                        <?php endif; ?>
                         <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
                             <div>
                                 <label for="ref_paiement" class="block text-sm font-medium mb-2"> Référence paiement *</label>
@@ -526,6 +556,11 @@ $reservations = $stmt->fetchAll();
                                 <label for="reservation_paiement" class="block text-sm font-medium mb-2">Réservation *</label>
                                 <select id="reservation_paiement" name="ref_reservation" required class="w-full border border-gray-200 rounded-lg p-3">
                                     <option value="">Sélectionner une réservation</option>
+                                    <?php foreach ($reservationsPaiement as $reservation): ?>
+                                        <option value="<?= e($reservation['ref']) ?>">
+                                            <?= e($reservation['ref'] . ' - ' . $reservation['telephone_client'] . ' - ' . $reservation['immatriculation']) ?>
+                                        </option>
+                                    <?php endforeach; ?>
                                 </select>
                             </div>
                             <div>
@@ -553,6 +588,13 @@ $reservations = $stmt->fetchAll();
 
                     </form>
                 </dialog>
+                <?php if (!empty($errorsP)): ?>
+                    <script>
+                        window.addEventListener('DOMContentLoaded', () => {
+                            document.getElementById('paiement-dialog').showModal();
+                        });
+                    </script>
+                <?php endif; ?>
 
                 <!-- Entretiens -->
                 <section id="entretiens" class="bg-white rounded-xl p-6 shadow-sm mb-6">
