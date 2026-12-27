@@ -20,7 +20,20 @@
         $errorsR = $_SESSION['errorsR'];
         unset($_SESSION['errorsR']);
     }
-    $clients = $pdo->query('SELECT * FROM client')->fetchAll();
+    $recherche = trim($_GET['recherche'] ?? '');
+        try {
+            if ($recherche !== '') {
+                $stmt = $pdo->prepare("SELECT * FROM client WHERE nom LIKE :recherche OR prenom LIKE :recherche ");
+                $stmt->execute([':recherche' => '%' . $recherche . '%' ]);
+                $clients = $stmt->fetchAll();
+            } else {
+                $clients = $pdo->query('SELECT * FROM client')->fetchAll();
+            }
+        } catch (PDOException $e) {
+            error_log($e->getMessage());
+            $clients = [];
+            $erreurRecherche = "Une erreur est survenue lors de la recherche des clients.";
+        }    
     $vehicules = $pdo->query('SELECT * FROM vehicule')->fetchAll();
     $stmt = $pdo->prepare("SELECT  r.*,
             DATEDIFF(r.date_fin, r.date_debut) * r.prix_jour_centimes AS prix_total_centimes,
@@ -98,6 +111,12 @@
                     <?php if (isset($errors['suppression'])): ?>
                         <div class="bg-red-100 border border-red-400 text-red-700 rounded-lg p-4 mb-4"><?= e($errors['suppression']) ?></div>
                     <?php endif; ?>
+
+                    <form method="GET" action="#clients" class="mb-5 flex gap-3">
+                        <input type="text" name="recherche" value="<?= e($recherche) ?>" placeholder="Rechercher un client par nom..." class="border border-gray-300 rounded-lg p-3 flex-1" >
+                        <button type="submit" class="bg-blue-600 text-white px-5 py-3 rounded-lg"> Rechercher</button>
+                        <a href="index.php#clients" class="bg-gray-200 px-5 py-3 rounded-lg"> Réinitialiser</a>
+                    </form>
 
                     <div class="overflow-x-auto">
                         <table class="w-full min-w-[1000px] text-sm text-left">
