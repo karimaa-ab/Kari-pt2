@@ -14,8 +14,23 @@
         $errorsV = $_SESSION['errorsV'];
         unset($_SESSION['errorsV']);
     }
+    require_once __DIR__ . '/actions/reservation_actions.php';
+    $errorsR = handleReservationActions($pdo);
+    if (isset($_SESSION['errorsR'])) {
+        $errorsR = $_SESSION['errorsR'];
+        unset($_SESSION['errorsR']);
+    }
     $clients = $pdo->query('SELECT * FROM client')->fetchAll();
     $vehicules = $pdo->query('SELECT * FROM vehicule')->fetchAll();
+    $stmt = $pdo->prepare("SELECT  r.*, c.nom, c.prenom, v.marque,v.modele
+        FROM reservation r
+        INNER JOIN client c ON r.telephone_client = c.telephone
+        INNER JOIN vehicule v ON r.immatriculation = v.immatriculation
+        ORDER BY r.date_creation DESC"
+    );
+
+$stmt->execute();
+$reservations = $stmt->fetchAll();
 ?>
 
 <!DOCTYPE html>
@@ -336,11 +351,35 @@
                                     <th class="p-3">Véhicule</th>
                                     <th class="p-3">Date début</th>
                                     <th class="p-3">Date fin</th>
+                                    <th class="p-3">Prix / jour</th>
+                                    <th class="p-3">Caution</th>
                                     <th class="p-3">Statut</th>
+                                    <th class="p-3">Date création</th>
+                                    <th class="p-3">Note</th>
                                     <th class="p-3">Actions</th>
                                 </tr>
                             </thead>
                             <tbody>
+                                <?php foreach ($reservations as $reservation): ?>
+                                    <tr class="border-b">
+                                        <td class="p-3"><?= e($reservation['ref']) ?></td>
+                                        <td class="p-3"><?= e($reservation['nom'] . ' ' . $reservation['prenom']) ?></td>
+                                        <td class="p-3"><?= e($reservation['marque'] . ' ' . $reservation['modele'] . ' - ' . $reservation['immatriculation']) ?></td>
+                                        <td class="p-3"><?= e($reservation['date_debut']) ?></td>
+                                        <td class="p-3"><?= e($reservation['date_fin']) ?></td>
+                                        <td class="p-3"><?= e($reservation['prix_jour_centimes']) ?> centimes</td>
+                                        <td class="p-3"><?= e($reservation['caution_centimes']) ?> centimes</td>
+                                        <td class="p-3"><?= e($reservation['statut']) ?></td>
+                                        <td class="p-3"><?= e($reservation['date_creation']) ?></td>
+                                        <td class="p-3"><?= e($reservation['note'] ?? '') ?></td>
+                                        <td class="p-3"></td>
+                                    </tr>
+                                <?php endforeach; ?>
+                                <?php if (empty($reservations)): ?>
+                                    <tr>
+                                        <td colspan="11" class="p-4 text-center text-gray-500"> Aucune réservation trouvée.</td>
+                                    </tr>
+                                <?php endif; ?>
                             </tbody>
                         </table>
                     </div>
@@ -352,6 +391,15 @@
                     </div>
 
                     <form method="POST" action="" class="space-y-4">
+                        <?php if (!empty($errorsR)): ?>
+                            <div class="bg-red-100 border border-red-400 text-red-700 rounded-lg p-4 mb-4">
+                                <ul class="list-disc pl-5">
+                                    <?php foreach ($errorsR as $error): ?>
+                                        <li><?= e($error) ?></li>
+                                    <?php endforeach; ?>
+                                </ul>
+                            </div>
+                        <?php endif; ?>
                         <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
                             <div>
                                 <label for="ref_reservation" class="block text-sm font-medium mb-2"> Référence réservation *</label>
@@ -361,12 +409,23 @@
                                 <label for="telephone_client" class="block text-sm font-medium mb-2"> Client *</label>
                                 <select id="telephone_client" name="telephone_client" required class="w-full border border-gray-200 rounded-lg p-3">
                                     <option value="">Sélectionner un client</option>
+                                    <?php foreach ($clients as $client): ?>
+                                        <option value="<?= e($client['telephone']) ?>">
+                                            <?= e($client['nom'] . ' ' . $client['prenom'] . ' - ' . $client['telephone']) ?>
+                                        </option>
+                                    <?php endforeach; ?>
+
                                 </select>
                             </div>
                             <div>
                                 <label for="immatriculation_reservation" class="block text-sm font-medium mb-2"> Véhicule *</label>
                                 <select id="immatriculation_reservation" name="immatriculation" required class="w-full border border-gray-200 rounded-lg p-3">
                                     <option value="">Sélectionner un véhicule</option>
+                                    <?php foreach ($vehicules as $vehicule): ?>
+                                        <option value="<?= e($vehicule['immatriculation']) ?>">
+                                            <?= e($vehicule['marque'] . ' ' . $vehicule['modele'] . ' - ' . $vehicule['immatriculation']) ?>
+                                        </option>
+                                    <?php endforeach; ?>
                                 </select>
                             </div>
                             <div>
@@ -409,6 +468,13 @@
 
                     </form>
                 </dialog>
+                <?php if (!empty($errorsR)): ?>
+                    <script>
+                        window.addEventListener('DOMContentLoaded', () => {
+                            document.getElementById('reservation-dialog').showModal();
+                        });
+                    </script>
+                <?php endif; ?>
 
                 <!-- Paiements -->
                 <section id="paiements" class="bg-white rounded-xl p-6 shadow-sm mb-6">
