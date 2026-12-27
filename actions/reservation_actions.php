@@ -115,5 +115,28 @@ function handleReservationActions(PDO $pdo) {
         $_SESSION['errorsR'] = $errors;
         redirect('index.php');
     }
+    if (isset($_POST['modifier_statut'])) {
+        $ref = trim($_POST['ref'] ?? '');
+        $statut = $_POST['statut'] ?? '';
+        $statuts = [ 'en_attente','confirmee', 'en_cours','terminee', 'annulee'];
+        if ($ref === '') {
+            $errors['general'] = 'Référence de réservation invalide.';
+        } elseif (!in_array($statut, $statuts, true)) {
+            $errors['general'] = 'Le statut sélectionné est invalide.';
+        }
+        if (empty($errors)) {
+            try {
+                $stmt = $pdo->prepare(" UPDATE reservation SET statut = :statut WHERE ref = :ref ");
+                $stmt->execute([
+                    ':statut' => $statut,
+                    ':ref' => $ref
+                ]);
+                redirect('index.php');
+            } catch (PDOException $e) {
+                error_log($e->getMessage());
+                $errors['general'] = 'Erreur lors de la modification du statut.';
+            }
+        }
+    }
     return $errors;
 }

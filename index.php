@@ -356,7 +356,6 @@ $reservations = $stmt->fetchAll();
                                     <th class="p-3">Statut</th>
                                     <th class="p-3">Date création</th>
                                     <th class="p-3">Note</th>
-                                    <th class="p-3">Actions</th>
                                 </tr>
                             </thead>
                             <tbody>
@@ -369,15 +368,26 @@ $reservations = $stmt->fetchAll();
                                         <td class="p-3"><?= e($reservation['date_fin']) ?></td>
                                         <td class="p-3"><?= e($reservation['prix_jour_centimes']) ?> centimes</td>
                                         <td class="p-3"><?= e($reservation['caution_centimes']) ?> centimes</td>
-                                        <td class="p-3"><?= e($reservation['statut']) ?></td>
+                                        <td class="p-3">
+                                            <form method="POST" action="" class="flex flex-col gap-2">
+                                                <input type="hidden" name="ref" value="<?= e($reservation['ref']) ?>" >
+                                                <select name="statut" class="border rounded-lg p-2">
+                                                    <option value="en_attente" <?= $reservation['statut'] === 'en_attente' ? 'selected' : '' ?>>En attente</option>
+                                                    <option value="confirmee" <?= $reservation['statut'] === 'confirmee' ? 'selected' : '' ?>>Confirmée</option>
+                                                    <option value="en_cours" <?= $reservation['statut'] === 'en_cours' ? 'selected' : '' ?>>En cours</option>
+                                                    <option value="terminee" <?= $reservation['statut'] === 'terminee' ? 'selected' : '' ?>>Terminée</option>
+                                                    <option value="annulee" <?= $reservation['statut'] === 'annulee' ? 'selected' : '' ?>>Annulée</option>
+                                                </select>
+                                                <input type="hidden" name="modifier_statut" value="1">
+                                            </form>
+                                        </td>
                                         <td class="p-3"><?= e($reservation['date_creation']) ?></td>
                                         <td class="p-3"><?= e($reservation['note'] ?? '') ?></td>
-                                        <td class="p-3"></td>
                                     </tr>
                                 <?php endforeach; ?>
                                 <?php if (empty($reservations)): ?>
                                     <tr>
-                                        <td colspan="11" class="p-4 text-center text-gray-500"> Aucune réservation trouvée.</td>
+                                        <td colspan="10" class="p-4 text-center text-gray-500"> Aucune réservation trouvée.</td>
                                     </tr>
                                 <?php endif; ?>
                             </tbody>
