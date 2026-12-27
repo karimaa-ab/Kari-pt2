@@ -35,6 +35,10 @@
     $paiements = $pdo->query("SELECT * FROM paiement ORDER BY date_paiement DESC")->fetchAll();
     $reservationsPaiement = $pdo->query("SELECT ref, telephone_client, immatriculation FROM reservation ORDER BY date_creation DESC")->fetchAll();
 
+    require_once __DIR__ . '/actions/entretien_actions.php';
+    $errorsE = handleEntretienActions($pdo);
+    $entretiens = $pdo->query("SELECT  e.*, v.marque, v.modele FROM entretien e INNER JOIN vehicule v ON e.immatriculation = v.immatriculation ORDER BY e.date_prevue DESC")->fetchAll();
+
     $stmt->execute();
     $reservations = $stmt->fetchAll();
 ?>
@@ -613,10 +617,30 @@
                                     <th class="p-3">Date prévue</th>
                                     <th class="p-3">Date réalisée</th>
                                     <th class="p-3">Coût (centimes)</th>
-                                    <th class="p-3">Actions</th>
+                                    <th class="p-3">Détails</th>
                                 </tr>
                             </thead>
                             <tbody>
+                                <?php foreach ($entretiens as $entretien): ?>
+                                    <tr class="border-b">
+                                        <td class="p-3"><?= e($entretien['ref']) ?></td>
+                                        <td class="p-3">
+                                            <?= e($entretien['immatriculation']) ?>
+                                            - <?= e($entretien['marque']) ?>
+                                            <?= e($entretien['modele']) ?>
+                                        </td>
+                                        <td class="p-3"><?= e($entretien['type']) ?></td>
+                                        <td class="p-3"><?= e($entretien['date_prevue']) ?></td>
+                                        <td class="p-3"><?= e($entretien['date_realisee'] ?? '') ?: '-' ?></td>
+                                        <td class="p-3"><?= e($entretien['cout_centimes']) ?></td>
+                                        <td class="p-3"><?= e($entretien['detail'] ?? '') ?: '-' ?></td>
+                                    </tr>
+                                <?php endforeach; ?>
+                                <?php if (empty($entretiens)): ?>
+                                    <tr>
+                                        <td colspan="7" class="p-4 text-center text-gray-500"> Aucun entretien trouvé.</td>
+                                    </tr>
+                                <?php endif; ?>
                             </tbody>
                         </table>
                     </div>
@@ -626,7 +650,16 @@
                     <div class="flex justify-between items-center mb-6">
                         <h2 id="entretien-dialog-title" class="text-xl font-bold text-[#10264B]"> Ajouter un entretien</h2>
                     </div>
-                    <form method="POST" action="" class="space-y-4">
+                    <form method="POST" action="" class="space-y-4" novalidate>
+                        <?php if (!empty($errorsE)): ?>
+                            <div class="bg-red-100 border border-red-400 text-red-700 rounded-lg p-4 mb-4">
+                                <ul class="list-disc pl-5">
+                                    <?php foreach ($errorsE as $error): ?>
+                                        <li><?= e($error) ?></li>
+                                    <?php endforeach; ?>
+                                </ul>
+                            </div>
+                        <?php endif; ?>
                         <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
                             <div>
                                 <label for="ref_entretien" class="block text-sm font-medium mb-2">Référence entretien *</label>
@@ -636,6 +669,13 @@
                                 <label for="immatriculation_entretien" class="block text-sm font-medium mb-2"> Véhicule *</label>
                                 <select id="immatriculation_entretien" name="immatriculation" required class="w-full border border-gray-200 rounded-lg p-3">
                                     <option value="">Sélectionner un véhicule</option>
+                                        <?php foreach ($vehicules as $vehicule): ?>
+                                            <option value="<?= e($vehicule['immatriculation']) ?>">
+                                                <?= e($vehicule['immatriculation']) ?>
+                                                - <?= e($vehicule['marque']) ?>
+                                                <?= e($vehicule['modele']) ?>
+                                            </option>
+                                        <?php endforeach; ?>
                                 </select>
                             </div>
                             <div>
@@ -668,6 +708,13 @@
 
                     </form>
                 </dialog>
+                <?php if (!empty($errorsE)): ?>
+                    <script>
+                        window.addEventListener('DOMContentLoaded', () => {
+                            document.getElementById('entretien-dialog').showModal();
+                        });
+                    </script>
+                <?php endif; ?>
 
                 <footer class="mt-10 border-t border-slate-200 py-6 text-center">
                     <p class="text-sm text-slate-500">© 2026 <span class="font-semibold text-[#10264B]">Kraya</span>.Tous droits réservés.</p>
