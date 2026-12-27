@@ -37,10 +37,15 @@ function handleEntretienActions(PDO $pdo) {
         } 
 
         if (empty($errors)) {
-            $stmt = $pdo->prepare("SELECT COUNT(*) FROM vehicule WHERE immatriculation = :immatriculation ");
-            $stmt->execute([':immatriculation' => $immatriculation]);
-            if ($stmt->fetchColumn() == 0) {
-                $errors['immatriculation'] = 'Le véhicule sélectionné n’existe pas.';
+            try {
+                $stmt = $pdo->prepare("SELECT COUNT(*) FROM vehicule WHERE immatriculation = :immatriculation");
+                $stmt->execute([':immatriculation' => $immatriculation]);
+                if ($stmt->fetchColumn() == 0) {
+                    $errors['immatriculation'] = 'Le véhicule sélectionné n’existe pas.';
+                }
+            } catch (PDOException $e) {
+                error_log($e->getMessage());
+                $errors['general'] = 'Une erreur est survenue lors de la vérification du véhicule.';
             }
         }
         if (empty($errors)) {

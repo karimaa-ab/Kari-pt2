@@ -76,28 +76,24 @@ function handleVehiculeActions(PDO $pdo) {
         }
     }
     if (isset($_POST['supprimer_vehicule'])) {
-        $immatriculation = $_POST['immatriculation_supprimer'];
-        $stmt = $pdo->prepare('SELECT COUNT(*) FROM reservation WHERE immatriculation = :immatriculation');
-        $stmt->execute([ ':immatriculation' => $immatriculation]);
-        $nbReservations = $stmt->fetchColumn();
-
-        if ($nbReservations > 0) {
-            $errors['suppression'] = 'Impossible de supprimer ce véhicule car il possède des réservations.';
-        }else{
-            try{
-                $stmt = $pdo->prepare('DELETE FROM vehicule WHERE immatriculation = :immatriculation');
+        $immatriculation = $_POST['immatriculation_supprimer'] ?? '';
+        try {
+            // Vérifier si le véhicule possède des réservations
+            $stmt = $pdo->prepare('SELECT COUNT(*) FROM reservation WHERE immatriculation = :immatriculation');
+            $stmt->execute([':immatriculation' => $immatriculation]);
+            $nbReservations = $stmt->fetchColumn();
+            if ($nbReservations > 0) {
+                $errors['suppression'] = 'Impossible de supprimer ce véhicule car il possède des réservations.';
+            } else {
+                // Supprimer le véhicule
+                $stmt = $pdo->prepare( 'DELETE FROM vehicule WHERE immatriculation = :immatriculation' );
                 $stmt->execute([':immatriculation' => $immatriculation]);
                 redirect('index.php');
-            }catch(PDOException $e){
-                error_log($e->getMessage());
-                $errors['suppression'] = 'Impossible de supprimer ce véhicule car il est lié à des entretiens.';
             }
+        } catch (PDOException $e) {
+            error_log($e->getMessage());
+            $errors['suppression'] = 'Une erreur est survenue lors de la suppression du véhicule.';
         }
     }
-    if (!empty($errors)) {
-        $_SESSION['errorsV'] = $errors;
-        redirect('index.php');
-    }
-
     return $errors;
 }

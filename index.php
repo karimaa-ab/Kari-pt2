@@ -20,40 +20,64 @@
         $errorsR = $_SESSION['errorsR'];
         unset($_SESSION['errorsR']);
     }
-    $recherche = trim($_GET['recherche'] ?? '');
-        try {
-            if ($recherche !== '') {
-                $stmt = $pdo->prepare("SELECT * FROM client WHERE nom LIKE :recherche OR prenom LIKE :recherche ");
-                $stmt->execute([':recherche' => '%' . $recherche . '%' ]);
-                $clients = $stmt->fetchAll();
-            } else {
-                $clients = $pdo->query('SELECT * FROM client')->fetchAll();
-            }
-        } catch (PDOException $e) {
-            error_log($e->getMessage());
-            $clients = [];
-            $erreurRecherche = "Une erreur est survenue lors de la recherche des clients.";
-        }    
-    $vehicules = $pdo->query('SELECT * FROM vehicule')->fetchAll();
-    $stmt = $pdo->prepare("SELECT  r.*,
-            DATEDIFF(r.date_fin, r.date_debut) * r.prix_jour_centimes AS prix_total_centimes,
-            c.nom, c.prenom, v.marque,v.modele
-        FROM reservation r
-        INNER JOIN client c ON r.telephone_client = c.telephone
-        INNER JOIN vehicule v ON r.immatriculation = v.immatriculation
-        ORDER BY r.date_creation DESC"
-    );
     require_once __DIR__ . '/actions/paiement_actions.php';
     $errorsP = handlePaiementActions($pdo);
-    $paiements = $pdo->query("SELECT * FROM paiement ORDER BY date_paiement DESC")->fetchAll();
-    $reservationsPaiement = $pdo->query("SELECT ref, telephone_client, immatriculation FROM reservation ORDER BY date_creation DESC")->fetchAll();
-
+    if (isset($_SESSION['errorsP'])) {
+        $errorsP = $_SESSION['errorsP'];
+        unset($_SESSION['errorsP']);
+    }
     require_once __DIR__ . '/actions/entretien_actions.php';
     $errorsE = handleEntretienActions($pdo);
-    $entretiens = $pdo->query("SELECT  e.*, v.marque, v.modele FROM entretien e INNER JOIN vehicule v ON e.immatriculation = v.immatriculation ORDER BY e.date_prevue DESC")->fetchAll();
+    if (isset($_SESSION['errorsE'])) {
+        $errorsE = $_SESSION['errorsE'];
+        unset($_SESSION['errorsE']);
+    }
+    $recherche = trim($_GET['recherche'] ?? '');
+    $clients = [];
+    $vehicules = [];
+    $reservations = [];
+    $paiements = [];
+    $reservationsPaiement = [];
+    $entretiens = [];
+    try {
+        if ($recherche !== '') {
+            $stmt = $pdo->prepare(" SELECT * FROM client WHERE nom LIKE :recherche OR prenom LIKE :recherche");
+            $stmt->execute([ ':recherche' => '%' . $recherche . '%' ]);
+        } else {
+            $stmt = $pdo->prepare("SELECT * FROM client");
+            $stmt->execute();
+        }
+        $clients = $stmt->fetchAll();
 
-    $stmt->execute();
-    $reservations = $stmt->fetchAll();
+        $stmt = $pdo->prepare("SELECT * FROM vehicule");
+        $stmt->execute();
+        $vehicules = $stmt->fetchAll();
+        $stmt = $pdo->prepare(" SELECT r.*,DATEDIFF(r.date_fin, r.date_debut) * r.prix_jour_centimes AS prix_total_centimes, c.nom, c.prenom, v.marque, v.modele
+            FROM reservation r
+            INNER JOIN client c ON r.telephone_client = c.telephone
+            INNER JOIN vehicule v ON r.immatriculation = v.immatriculation
+            ORDER BY r.date_creation DESC");
+        $stmt->execute();
+        $reservations = $stmt->fetchAll();
+
+        $stmt = $pdo->prepare(" SELECT * FROM paiement ORDER BY date_paiement DESC");
+        $stmt->execute();
+        $paiements = $stmt->fetchAll();
+
+        $stmt = $pdo->prepare("SELECT ref, telephone_client, immatriculation FROM reservation ORDER BY date_creation DESC ");
+        $stmt->execute();
+        $reservationsPaiement = $stmt->fetchAll();
+
+        $stmt = $pdo->prepare(" SELECT e.*, v.marque, v.modele FROM entretien e
+            INNER JOIN vehicule v ON e.immatriculation = v.immatriculation
+            ORDER BY e.date_prevue DESC ");
+        $stmt->execute();
+        $entretiens = $stmt->fetchAll();
+    } catch (PDOException $e) {
+        error_log($e->getMessage());
+        $erreurChargement = "Une erreur est survenue lors du chargement des données.";
+    }
+
 ?>
 
 <!DOCTYPE html>
@@ -402,7 +426,7 @@
                                         <td class="p-3">
                                             <form method="POST" action="" class="flex flex-col gap-2">
                                                 <input type="hidden" name="ref" value="<?= e($reservation['ref']) ?>" >
-                                                <select name="statut" class="border rounded-lg p-2">
+                                                <select name="statut" class="border rounded-lg p-2" onchange="this.form.submit()">
                                                     <option value="en_attente" <?= $reservation['statut'] === 'en_attente' ? 'selected' : '' ?>>En attente</option>
                                                     <option value="confirmee" <?= $reservation['statut'] === 'confirmee' ? 'selected' : '' ?>>Confirmée</option>
                                                     <option value="en_cours" <?= $reservation['statut'] === 'en_cours' ? 'selected' : '' ?>>En cours</option>

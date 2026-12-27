@@ -31,36 +31,37 @@ function handlePaiementActions(PDO $pdo) {
         }
 
         if (empty($errors)) {
-            $stmt = $pdo->prepare(" SELECT ref FROM reservation WHERE ref = :ref ");
-            $stmt->execute([':ref' => $ref_reservation]);
-            if (!$stmt->fetch()) {
-                $errors['ref_reservation'] = 'La réservation sélectionnée n’existe pas.';
-            }
-        }
-
-        if (empty($errors)) {
-            $stmt = $pdo->prepare("SELECT  r.ref, 
-                    DATEDIFF(r.date_fin, r.date_debut) * r.prix_jour_centimes AS prix_total,
-                    COALESCE(SUM(p.montant_centimes), 0) AS total_paye
-                FROM reservation r
-                LEFT JOIN paiement p ON r.ref = p.ref_reservation
-                WHERE r.ref = :ref
-                GROUP BY r.ref, r.date_debut, r.date_fin, r.prix_jour_centimes"
-            );
-            $stmt->execute([':ref' => $ref_reservation]);
-            $reservation = $stmt->fetch();
-            if (!$reservation) {
-                $errors['ref_reservation'] = 'La réservation sélectionnée n’existe pas.';
-            } else {
-                $prix_total = (int) $reservation['prix_total'];
-                $total_paye = (int) $reservation['total_paye'];
-                $reste_du = $prix_total - $total_paye;
-                if ($montant > $reste_du) {
-                    $errors['montant'] = 'Le montant dépasse le reste dû. Reste à payer : ' . $reste_du . ' centimes.';
+            try {
+                // Vérifier l'existence de la réservation
+                $stmt = $pdo->prepare( "SELECT ref FROM reservation WHERE ref = :ref" );
+                $stmt->execute([':ref' => $ref_reservation]);
+                if (!$stmt->fetch()) {
+                    $errors['ref_reservation'] = 'La réservation sélectionnée n’existe pas.';
+                } else {
+                    // Calculer le montant restant
+                    $stmt = $pdo->prepare("SELECT r.ref,
+                            DATEDIFF(r.date_fin, r.date_debut) * r.prix_jour_centimes AS prix_total,
+                            COALESCE(SUM(p.montant_centimes), 0) AS total_paye
+                        FROM reservation r
+                        LEFT JOIN paiement p ON r.ref = p.ref_reservation
+                        WHERE r.ref = :ref
+                        GROUP BY r.ref, r.date_debut, r.date_fin, r.prix_jour_centimes"
+                    );
+                    $stmt->execute([':ref' => $ref_reservation]);
+                    $reservation = $stmt->fetch();
+                    $prix_total = (int) $reservation['prix_total'];
+                    $total_paye = (int) $reservation['total_paye'];
+                    $reste_du = $prix_total - $total_paye;
+                    if ($montant > $reste_du) {
+                        $errors['montant'] = 'Le montant dépasse le reste dû. Reste à payer : ' . $reste_du . ' centimes.';
+                    }
                 }
+            } catch (PDOException $e) {
+                error_log($e->getMessage());
+                $errors['general'] = 'Une erreur est survenue lors de la vérification du paiement.';
             }
         }
-
+        
         if (empty($errors)) {
             try {
                 $stmt = $pdo->prepare("INSERT INTO paiement ( ref, ref_reservation,date_paiement,montant_centimes,mode)
